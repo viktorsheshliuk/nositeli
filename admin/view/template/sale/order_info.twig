@@ -211,6 +211,69 @@
         </table>
         {% endif %} </div>
     </div>
+    {% if order_source_labels is defined %}
+    <div class="panel panel-default">
+      <div class="panel-heading" style="cursor: pointer;" data-toggle="collapse" data-target="#panel-order-source">
+        <h3 class="panel-title">
+          <i class="fa fa-bullseye"></i> {{ order_source_labels.heading }}
+          {% if order_source %}<span class="label label-{{ order_source.label_style }}">{{ order_source.short|e }}</span>{% else %}<span class="label label-default">{{ order_source_labels.text_unknown_short }}</span>{% endif %}
+          <i class="fa fa-chevron-down pull-right"></i>
+        </h3>
+      </div>
+      <div id="panel-order-source" class="panel-collapse collapse">
+        <div class="panel-body">
+          {% if order_source %}
+          <table class="table table-bordered">
+            <tbody>
+              {% for row in order_source.rows %}
+              <tr>
+                <td style="width: 35%;">{{ row.label }}</td>
+                <td class="text-left"{% if row.title %} title="{{ row.title|e }}"{% endif %}>
+                  {% if row.link %}<a href="{{ row.link|e }}" target="_blank" rel="noopener noreferrer">{{ row.value|e }}</a>{% else %}{{ row.value|e }}{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <p class="text-muted">{{ order_source_labels.text_no_data }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <script type="text/javascript"><!--
+    window.addEventListener('load', function () {
+      var $ = window.jQuery;
+
+      if (!$) {
+        return;
+      }
+
+      var key = 'orderSourcePanelOpen';
+      var $panel = $('#panel-order-source');
+
+      if (!$panel.length) {
+        return;
+      }
+
+      if (window.localStorage && localStorage.getItem(key) === '1') {
+        $panel.addClass('in');
+      }
+
+      $panel.on('shown.bs.collapse', function () {
+        if (window.localStorage) {
+          localStorage.setItem(key, '1');
+        }
+      });
+
+      $panel.on('hidden.bs.collapse', function () {
+        if (window.localStorage) {
+          localStorage.setItem(key, '0');
+        }
+      });
+    });
+    //--></script>
+    {% endif %}
     <div class="panel panel-default">
       <div class="panel-heading">
         <h3 class="panel-title"><i class="fa fa-comment-o"></i> {{ text_history }}</h3>
