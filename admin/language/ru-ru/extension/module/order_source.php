@@ -3,8 +3,6 @@
 $_['heading_title'] = 'Источник заказа (UTM)';
 
 // Тексты
-$_['text_order_list_column'] = 'Источник';
-$_['text_unknown'] = 'не определён';
 $_['text_unknown_short'] = 'нет данных';
 $_['text_direct'] = 'прямой заход';
 $_['text_google_ads'] = 'Google Ads';
