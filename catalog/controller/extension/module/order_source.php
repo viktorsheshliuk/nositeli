@@ -1,7 +1,7 @@
 <?php
 class ControllerExtensionModuleOrderSource extends Controller {
 	// Параметры, которые запоминаем из URL
-	private $fields = array('utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'gclid', 'gbraid', 'wbraid', 'dclid', 'fbclid');
+	private $fields = array('utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'gclid', 'gbraid', 'wbraid', 'dclid', 'fbclid', 'gad_source', 'gad_campaignid');
 
 	// Cookie и срок её жизни (90 дней)
 	private $cookie_name = 'oc_order_source';
@@ -20,7 +20,7 @@ class ControllerExtensionModuleOrderSource extends Controller {
 			$value = '';
 
 			if (isset($this->request->get[$field])) {
-				$value = $this->clean($this->request->get[$field]);
+				$value = $this->cleanTag($this->request->get[$field]);
 			}
 
 			if ($value !== '') {
@@ -87,7 +87,7 @@ class ControllerExtensionModuleOrderSource extends Controller {
 
 	// Есть ли хоть один признак источника трафика
 	private function hasTraffic(array $source) {
-		foreach (array('utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'gbraid', 'wbraid', 'dclid', 'fbclid') as $field) {
+		foreach (array('utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'gbraid', 'wbraid', 'dclid', 'fbclid', 'gad_campaignid') as $field) {
 			if (!empty($source[$field])) {
 				return true;
 			}
@@ -96,7 +96,7 @@ class ControllerExtensionModuleOrderSource extends Controller {
 		return !empty($source['gads']);
 	}
 
-	private function clean($value) {
+	private function clean($value, $length = 255) {
 		if (is_array($value)) {
 			return '';
 		}
@@ -104,10 +104,16 @@ class ControllerExtensionModuleOrderSource extends Controller {
 		$value = trim(strip_tags((string)$value));
 
 		if (function_exists('mb_substr')) {
-			return mb_substr($value, 0, 255, 'UTF-8');
+			return mb_substr($value, 0, $length, 'UTF-8');
 		}
 
-		return substr($value, 0, 255);
+		return substr($value, 0, $length);
+	}
+
+	// Значение метки: чистим и раскодируем проценты
+	// (Google Ads может присылать кириллицу в виде %D0%BA...)
+	private function cleanTag($value) {
+		return rawurldecode($this->clean($value));
 	}
 
 	private function getLandingPage() {
@@ -116,7 +122,14 @@ class ControllerExtensionModuleOrderSource extends Controller {
 		// в REQUEST_URI иногда приходят HTML-энтити вместо амперсандов
 		$uri = str_replace(array('&amp;', '&#38;'), '&', $uri);
 
-		return $this->clean($uri);
+		// метки и клик-иды хранятся в отдельных колонках — в странице входа оставляем только путь
+		$position = strpos($uri, '?');
+
+		if ($position !== false) {
+			$uri = substr($uri, 0, $position);
+		}
+
+		return $this->clean($uri, 511);
 	}
 
 	private function getReferrer() {
@@ -162,7 +175,7 @@ class ControllerExtensionModuleOrderSource extends Controller {
 			return;
 		}
 
-		setcookie($this->cookie_name, json_encode($source), array(
+		setcookie($this->cookie_name, json_encode($source, JSON_UNESCAPED_UNICODE), array(
 			'expires'  => time() + $this->cookie_expire,
 			'path'	 => '/',
 			'samesite' => 'Lax'

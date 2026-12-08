@@ -21,6 +21,8 @@ class ControllerExtensionModuleOrderSource extends Controller {
 			'text_utm_content' => $this->language->get('text_utm_content'),
 			'text_utm_term' => $this->language->get('text_utm_term'),
 			'text_utm_id' => $this->language->get('text_utm_id'),
+			'text_gad_source' => $this->language->get('text_gad_source'),
+			'text_gad_campaignid' => $this->language->get('text_gad_campaignid'),
 			'text_gclid' => $this->language->get('text_gclid'),
 			'text_gbraid' => $this->language->get('text_gbraid'),
 			'text_wbraid' => $this->language->get('text_wbraid'),
@@ -66,6 +68,8 @@ class ControllerExtensionModuleOrderSource extends Controller {
 			'utm_content' => $source['utm_content'],
 			'utm_term' => $source['utm_term'],
 			'utm_id' => $source['utm_id'],
+			'gad_source' => $source['gad_source'],
+			'gad_campaignid' => $source['gad_campaignid'],
 			'gclid' => $source['gclid'],
 			'gbraid' => $source['gbraid'],
 			'wbraid' => $source['wbraid'],
@@ -96,6 +100,18 @@ class ControllerExtensionModuleOrderSource extends Controller {
 		);
 
 		foreach ($fields as $field => $text) {
+			if (!empty($source[$field])) {
+				$rows[] = array('label' => $this->language->get($text), 'value' => $source[$field], 'link' => '', 'title' => '');
+			}
+		}
+
+		// Параметры авто-разметки Google Ads (приходят без UTM-меток)
+		$google_fields = array(
+			'gad_source' => 'text_gad_source',
+			'gad_campaignid' => 'text_gad_campaignid'
+		);
+
+		foreach ($google_fields as $field => $text) {
 			if (!empty($source[$field])) {
 				$rows[] = array('label' => $this->language->get($text), 'value' => $source[$field], 'link' => '', 'title' => '');
 			}
@@ -157,7 +173,7 @@ class ControllerExtensionModuleOrderSource extends Controller {
 	}
 
 	private function isGoogleAds(array $source) {
-		if (!empty($source['gads']) || !empty($source['gclid']) || !empty($source['gbraid']) || !empty($source['wbraid']) || !empty($source['dclid'])) {
+		if (!empty($source['gads']) || !empty($source['gclid']) || !empty($source['gbraid']) || !empty($source['wbraid']) || !empty($source['dclid']) || !empty($source['gad_campaignid'])) {
 			return true;
 		}
 
