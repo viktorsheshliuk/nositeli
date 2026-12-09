@@ -2,7 +2,7 @@
 // Text
 $_['text_menu_all'] = 'Показати все: ';
 $_['text_compare']      = 'Порівняння товарів (%s)';
-$_['text_new_products']  = 'Нові надхождення';
+$_['text_new_products']  = 'Нові надходження';
 $_['text_login'] = 'Авторизуватись';
 $_['text_register'] = 'Зареєструватись';
 $_['text_account'] = 'Особистий кабінет';
