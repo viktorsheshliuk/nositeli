@@ -1,0 +1,166 @@
+/* Быстрый заказ (заказ в 1 клик) */
+
+.quickorder-open {
+  display: block;
+  width: 100%;
+  border: 1px solid transparent;
+  padding: 12px 15px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.quickorder-open .fa {
+  margin-right: 6px;
+}
+
+.quickorder-dialog {
+  max-width: 620px;
+}
+
+#quickorder-modal .modal-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#quickorder-modal .modal-body {
+  padding: 20px;
+}
+
+.quickorder-product {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.quickorder-image-block {
+  flex: 0 0 90px;
+  margin-right: 15px;
+}
+
+.quickorder-image {
+  max-width: 90px;
+  height: auto;
+}
+
+.quickorder-info-block {
+  flex: 1 1 auto;
+}
+
+.quickorder-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.quickorder-price {
+  font-size: 18px;
+}
+
+.quickorder-price-old {
+  color: #999;
+  text-decoration: line-through;
+  margin-right: 10px;
+  font-size: 15px;
+}
+
+.quickorder-price-new {
+  color: #e74c3c;
+  font-weight: 700;
+}
+
+.quickorder-required {
+  color: #e74c3c;
+}
+
+.quickorder-hidden-field {
+  position: absolute;
+  left: -5000px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+#quickorder-form .form-group {
+  margin-bottom: 15px;
+}
+
+#quickorder-form .control-label {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.quickorder-submit {
+  width: 100%;
+  border: 0;
+  padding: 12px 15px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.quickorder-submit .fa {
+  margin-right: 6px;
+}
+
+.quickorder-error {
+  display: none;
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #e74c3c;
+}
+
+.quickorder-alert {
+  display: none;
+  margin-bottom: 15px;
+  padding: 10px 12px;
+  border: 1px solid #f5c6cb;
+  background: #f8d7da;
+  color: #721c24;
+  border-radius: 3px;
+}
+
+.quickorder-success {
+  display: none;
+  padding: 12px;
+  margin-bottom: 15px;
+  border: 1px solid #c3e6cb;
+  background: #d4edda;
+  color: #155724;
+  border-radius: 3px;
+}
+
+.quickorder-note {
+  text-align: center;
+  font-size: 13px;
+  color: #e74c3c;
+}
+.quickorder-dialog .input-wrapper{
+  column-gap: 20px;
+  /* align-items: center; */
+  justify-content: space-between;
+}
+.quickorder-dialog .input-wrapper .form-group{
+  flex: 1 1 auto;
+} 
+
+@media (max-width: 576px) {
+  .quickorder-open {
+    height: 45px
+  }
+}
+
+@media (max-width: 480px) {
+  .quickorder-dialog .input-wrapper{flex-direction: column;gap: 10px;align-items: stretch;}
+  .quickorder-product {
+    display: block;
+    text-align: center;
+  }
+
+  .quickorder-image-block {
+    margin: 0 0 10px 0;
+  }
+}

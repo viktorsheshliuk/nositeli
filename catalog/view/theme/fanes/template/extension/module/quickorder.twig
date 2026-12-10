@@ -1,0 +1,61 @@
+<div class="quickorder-block">
+  <button type="button" class="btn-clear quickorder-open" data-toggle="modal" data-target="#quickorder-modal">
+    <i class="fa fa-bolt" aria-hidden="true"></i> {{ button_text }}
+  </button>
+</div>
+<div class="modal fade" id="quickorder-modal" tabindex="-1" role="dialog" aria-labelledby="quickorder-modal-title">
+  <div class="modal-dialog quickorder-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="{{ text_close }}"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="quickorder-modal-title">{{ text_title }}</h4>
+      </div>
+      <div class="modal-body">
+        <div class="quickorder-product">
+          <div class="quickorder-image-block">
+            {% if thumb %}<img src="{{ thumb }}" alt="{{ name }}" class="quickorder-image">{% endif %}
+          </div>
+          <div class="quickorder-info-block">
+            <div class="quickorder-name">{{ name }}</div>
+            <div class="quickorder-price">
+              {% if special %}
+                <span class="quickorder-price-old">{{ price }} {{ symbol_right }}</span>
+                <span class="quickorder-price-new">{{ special }} {{ symbol_right }}</span>
+              {% else %}
+                <span class="quickorder-price-new">{{ price }} {{ symbol_right }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <form id="quickorder-form" action="{{ action }}" method="post" autocomplete="on" data-error-warning="{{ error_warning }}">
+          <input type="hidden" name="product_id" value="{{ product_id }}">
+          <input type="hidden" name="oq_ts" value="{{ oq_ts }}">
+          <div class="quickorder-hidden-field">
+            <label for="quickorder-company">Company</label>
+            <input type="text" name="oq_company" id="quickorder-company" value="" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="input-wrapper d-flex">
+            <div class="form-group" id="quickorder-name-group">
+              <label class="control-label" for="quickorder-input-name">{{ entry_name }} <span class="quickorder-required">*</span></label>
+              <input type="text" name="name" id="quickorder-input-name" class="form-control" placeholder="{{ entry_name }}" autocomplete="name">
+              <div class="quickorder-error" id="quickorder-name-error" data-error="{{ error_name }}"></div>
+            </div>
+            <div class="form-group" id="quickorder-phone-group">
+              <label class="control-label" for="quickorder-input-phone">{{ entry_phone }} <span class="quickorder-required">*</span></label>
+              <input type="tel" name="phone" id="quickorder-input-phone" class="form-control quickorder-phone" placeholder="+38 (0__) ___-__-__" autocomplete="tel">
+              <div class="quickorder-error" id="quickorder-phone-error" data-error="{{ error_phone }}"></div>
+            </div>
+          </div>
+          <div class="quickorder-alert" id="quickorder-alert"></div>
+          <button type="submit" class="btn-orange quickorder-submit" id="quickorder-submit">
+            <i class="fa fa-paper-plane" aria-hidden="true"></i> <span>{{ text_send }}</span>
+          </button>
+        </form>
+        <div class="quickorder-success" id="quickorder-success" data-success="{{ text_success }}"></div>
+      </div>
+      {% if note %}
+      <div class="modal-footer quickorder-note">{{ note }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>

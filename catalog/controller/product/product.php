@@ -233,7 +233,8 @@ class ControllerProductProduct extends Controller {
 				$data['heading_title'] = $product_info['name'];
 			}
 			
-			$formcreator = new formcreator($this->registry); $data['formcreator_id46'] = $formcreator->initFeedback(46);
+			// Быстрый заказ (заказ в 1 клик)
+			$data['quickorder'] = $this->load->controller('extension/module/quickorder', array('product_id' => (int)$this->request->get['product_id']));
 
 			$this->document->setDescription($product_info['meta_description']);
 			$this->document->setKeywords($product_info['meta_keyword']);

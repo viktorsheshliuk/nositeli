@@ -6381,7 +6381,7 @@ button.close {
 @media (min-width: 768px) {
     .modal-dialog {
         width:600px;
-        margin: 30px auto
+        margin: 70px auto 30px auto;
     }
 
     .modal-content {
@@ -6391,6 +6391,11 @@ button.close {
 
     .modal-sm {
         width: 300px
+    }
+}
+@media (max-width: 767px) {
+    .modal-dialog {
+        margin: 70px auto 30px auto;
     }
 }
 
