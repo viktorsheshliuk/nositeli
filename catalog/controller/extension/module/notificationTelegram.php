@@ -21,7 +21,7 @@ class ControllerExtensionModuleNotificationTelegram extends Controller {
 			if (count($this->model_account_order->getOrderHistories($order_id)) <= 1) {
 				$message = $this->replaceMessage($setting['module_notificationTelegram_meassage'],$order_info) . "\n";
 				$order_products = $this->model_checkout_order->getOrderProducts($order_id);
-				$products = $this->bulidProducts($order_products);
+				$products = $this->bulidProducts($order_products, (int)$order_info['order_status_id']);
 				$message .= $products;
 				$this->model_extension_module_notificationTelegram->sendMessagetoTelegam($message);
 			}
@@ -84,14 +84,28 @@ class ControllerExtensionModuleNotificationTelegram extends Controller {
 		
 	}
 	
-	protected function  bulidProducts($products){
+	protected function  bulidProducts($products, $order_status_id = 0){
 		$this->load->model('catalog/product');
+
+		// Статусы, при переходе в которые OpenCart списывает остаток со склада
+		$subtract_statuses = array_merge(
+			(array)$this->config->get('config_processing_status'),
+			(array)$this->config->get('config_complete_status')
+		);
+
 		$pr = array();
 		$i=1;
 		foreach ($products as $product){
 			$product_info = $this->model_catalog_product->getProduct($product['product_id']);
 
-			$ostatok = $product_info['quantity'] + $product['quantity'];
+			// Если остаток по заказу уже списан, то "остаток до заказа" = текущий остаток + заказано.
+			// Если списания не было (например заказ в 1 клик), то остаток в БД и есть "остаток до заказа".
+			if (!empty($product_info['subtract']) && in_array($order_status_id, $subtract_statuses)) {
+				$ostatok = (int)$product_info['quantity'] + (int)$product['quantity'];
+			} else {
+				$ostatok = (int)$product_info['quantity'];
+			}
+
 			$product_href = HTTPS_SERVER . 'index.php?route=product/product&product_id=' .  $product['product_id'];  
 
 			$pr[] = "$i. <a href='$product_href'>$product[name]</a>\nЦена: $product[price]\nКол-во: $product[quantity] c $ostatok";
