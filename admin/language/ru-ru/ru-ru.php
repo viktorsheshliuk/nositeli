@@ -122,6 +122,7 @@ $_['tab_history']                   = 'История';
 $_['tab_ftp']                       = 'FTP';
 $_['tab_ip']                        = 'IP адрес';
 $_['tab_links']                     = 'Связи';
+$_['tab_series']                    = 'Серия';
 $_['tab_log']                       = 'Лог';
 $_['tab_image']                     = 'Изображения';
 $_['tab_option']                    = 'Опции';

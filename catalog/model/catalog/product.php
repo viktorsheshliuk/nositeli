@@ -643,4 +643,18 @@ class ModelCatalogProduct extends Model {
 
 		return '';
 	}
+
+	public function getProductSeries($product_id) {
+		$query = $this->db->query("SELECT series_id FROM " . DB_PREFIX . "product_series WHERE product_id = '" . (int)$product_id . "'");
+
+		if (!$query->num_rows) {
+			return array();
+		}
+
+		$series_id = (int)$query->row['series_id'];
+
+		$query = $this->db->query("SELECT p.product_id, p.image, p.quantity, pd.name, ps.sort_order, psd.label FROM " . DB_PREFIX . "product_series ps LEFT JOIN " . DB_PREFIX . "product p ON (p.product_id = ps.product_id) LEFT JOIN " . DB_PREFIX . "product_description pd ON (pd.product_id = p.product_id AND pd.language_id = '" . (int)$this->config->get('config_language_id') . "') LEFT JOIN " . DB_PREFIX . "product_series_description psd ON (psd.product_id = p.product_id AND psd.language_id = '" . (int)$this->config->get('config_language_id') . "') WHERE ps.series_id = '" . (int)$series_id . "' AND p.status = '1' AND p.date_available <= NOW() AND p.product_id IN (SELECT product_id FROM " . DB_PREFIX . "product_to_store WHERE store_id = '" . (int)$this->config->get('config_store_id') . "') ORDER BY ps.sort_order ASC, pd.name ASC");
+
+		return $query->rows;
+	}
 }

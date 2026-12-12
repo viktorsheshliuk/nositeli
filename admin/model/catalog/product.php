@@ -150,6 +150,11 @@ class ModelCatalogProduct extends Model {
 			}
 		}
 
+		if (isset($data['series_present'])) {
+			$product_series = isset($data['product_series']) ? $data['product_series'] : array();
+
+			$this->setProductSeries($product_id, $product_series);
+		}
 
 		$this->cache->delete('product');
 		
@@ -336,6 +341,12 @@ class ModelCatalogProduct extends Model {
 			}
 		}
 
+		if (isset($data['series_present'])) {
+			$product_series = isset($data['product_series']) ? $data['product_series'] : array();
+
+			$this->setProductSeries($product_id, $product_series);
+		}
+
 		$this->cache->delete('product');
 		
 		if($this->config->get('config_seo_pro')){		
@@ -410,6 +421,15 @@ class ModelCatalogProduct extends Model {
 		$this->db->query("DELETE FROM " . DB_PREFIX . "review WHERE product_id = '" . (int)$product_id . "'");
 		$this->db->query("DELETE FROM " . DB_PREFIX . "seo_url WHERE query = 'product_id=" . (int)$product_id . "'");
 		$this->db->query("DELETE FROM " . DB_PREFIX . "coupon_product WHERE product_id = '" . (int)$product_id . "'");
+
+		$query = $this->db->query("SELECT series_id FROM " . DB_PREFIX . "product_series WHERE product_id = '" . (int)$product_id . "'");
+
+		$this->db->query("DELETE FROM " . DB_PREFIX . "product_series WHERE product_id = '" . (int)$product_id . "'");
+		$this->db->query("DELETE FROM " . DB_PREFIX . "product_series_description WHERE product_id = '" . (int)$product_id . "'");
+
+		if ($query->num_rows) {
+			$this->cleanupProductSeries((int)$query->row['series_id']);
+		}
 
 		$this->cache->delete('product');
 		
@@ -914,5 +934,170 @@ class ModelCatalogProduct extends Model {
 		$query = $this->db->query("SELECT COUNT(*) AS total FROM " . DB_PREFIX . "product_to_layout WHERE layout_id = '" . (int)$layout_id . "'");
 
 		return $query->row['total'];
+	}
+
+	public function getProductSeries($product_id) {
+		$series_id = 0;
+
+		$query = $this->db->query("SELECT series_id FROM " . DB_PREFIX . "product_series WHERE product_id = '" . (int)$product_id . "'");
+
+		if ($query->num_rows) {
+			$series_id = (int)$query->row['series_id'];
+		}
+
+		if (!$series_id) {
+			return array();
+		}
+
+		$query = $this->db->query("SELECT ps.product_id, ps.sort_order, pd.name FROM " . DB_PREFIX . "product_series ps LEFT JOIN " . DB_PREFIX . "product_description pd ON (ps.product_id = pd.product_id AND pd.language_id = '" . (int)$this->config->get('config_language_id') . "') WHERE ps.series_id = '" . (int)$series_id . "' ORDER BY ps.sort_order ASC, pd.name ASC");
+
+		$series = array();
+		$product_ids = array();
+
+		foreach ($query->rows as $row) {
+			$series[] = array(
+				'product_id' => (int)$row['product_id'],
+				'name'       => isset($row['name']) && $row['name'] ? $row['name'] : '#' . (int)$row['product_id'],
+				'sort_order' => (int)$row['sort_order'],
+				'labels'     => array()
+			);
+
+			$product_ids[] = (int)$row['product_id'];
+		}
+
+		if ($product_ids) {
+			$query = $this->db->query("SELECT product_id, language_id, label FROM " . DB_PREFIX . "product_series_description WHERE product_id IN (" . implode(',', $product_ids) . ")");
+
+			foreach ($query->rows as $row) {
+				foreach ($series as $key => $item) {
+					if ($item['product_id'] == $row['product_id']) {
+						$series[$key]['labels'][(int)$row['language_id']] = $row['label'];
+					}
+				}
+			}
+		}
+
+		return $series;
+	}
+
+	public function setProductSeries($product_id, $items = array()) {
+		$product_id = (int)$product_id;
+
+		if (!$product_id) {
+			return;
+		}
+
+		$series_items = array();
+
+		if (is_array($items)) {
+			foreach ($items as $item) {
+				$item_product_id = isset($item['product_id']) ? (int)$item['product_id'] : 0;
+
+				if (!$item_product_id || isset($series_items[$item_product_id])) {
+					continue;
+				}
+
+				$series_items[$item_product_id] = array(
+					'sort_order' => isset($item['sort_order']) ? (int)$item['sort_order'] : 0,
+					'labels'     => isset($item['labels']) && is_array($item['labels']) ? $item['labels'] : array()
+				);
+			}
+		}
+
+		// The current product is always part of its own series.
+		if (!isset($series_items[$product_id])) {
+			$series_items[$product_id] = array(
+				'sort_order' => 0,
+				'labels'     => array()
+			);
+		}
+
+		$incoming_ids = array_keys($series_items);
+		$old_series_ids = array();
+
+		$query = $this->db->query("SELECT DISTINCT series_id FROM " . DB_PREFIX . "product_series WHERE product_id IN (" . implode(',', $incoming_ids) . ")");
+
+		foreach ($query->rows as $row) {
+			$old_series_ids[] = (int)$row['series_id'];
+		}
+
+		$this->db->query("DELETE FROM " . DB_PREFIX . "product_series WHERE product_id IN (" . implode(',', $incoming_ids) . ")");
+		$this->db->query("DELETE FROM " . DB_PREFIX . "product_series_description WHERE product_id IN (" . implode(',', $incoming_ids) . ")");
+
+		if (count($incoming_ids) < 2) {
+			foreach ($old_series_ids as $series_id) {
+				$this->cleanupProductSeries($series_id);
+			}
+
+			return;
+		}
+
+		$query = $this->db->query("SELECT MAX(series_id) AS max_series_id FROM " . DB_PREFIX . "product_series");
+
+		$series_id = 1;
+
+		if (!empty($query->row['max_series_id'])) {
+			$series_id = (int)$query->row['max_series_id'] + 1;
+		}
+
+		foreach ($series_items as $item_product_id => $item) {
+			$this->db->query("INSERT INTO " . DB_PREFIX . "product_series SET series_id = '" . (int)$series_id . "', product_id = '" . (int)$item_product_id . "', sort_order = '" . (int)$item['sort_order'] . "'");
+
+			if (isset($item['labels']) && is_array($item['labels'])) {
+				foreach ($item['labels'] as $language_id => $label) {
+					if (is_array($label)) {
+						continue;
+					}
+
+					$label = trim((string)$label);
+
+					if ($label !== '') {
+						$this->db->query("INSERT INTO " . DB_PREFIX . "product_series_description SET product_id = '" . (int)$item_product_id . "', language_id = '" . (int)$language_id . "', label = '" . $this->db->escape($label) . "'");
+					}
+				}
+			}
+		}
+
+		foreach ($old_series_ids as $old_id) {
+			if ($old_id != $series_id) {
+				$this->cleanupProductSeries($old_id);
+			}
+		}
+	}
+
+	private function cleanupProductSeries($series_id) {
+		$series_id = (int)$series_id;
+
+		if (!$series_id) {
+			return;
+		}
+
+		$query = $this->db->query("SELECT COUNT(*) AS total FROM " . DB_PREFIX . "product_series WHERE series_id = '" . (int)$series_id . "'");
+
+		if (!$query->row['total'] || (int)$query->row['total'] < 2) {
+			$this->deleteProductSeries($series_id);
+		}
+	}
+
+	private function deleteProductSeries($series_id) {
+		$series_id = (int)$series_id;
+
+		if (!$series_id) {
+			return;
+		}
+
+		$query = $this->db->query("SELECT product_id FROM " . DB_PREFIX . "product_series WHERE series_id = '" . (int)$series_id . "'");
+
+		$product_ids = array();
+
+		foreach ($query->rows as $row) {
+			$product_ids[] = (int)$row['product_id'];
+		}
+
+		$this->db->query("DELETE FROM " . DB_PREFIX . "product_series WHERE series_id = '" . (int)$series_id . "'");
+
+		if ($product_ids) {
+			$this->db->query("DELETE FROM " . DB_PREFIX . "product_series_description WHERE product_id IN (" . implode(',', $product_ids) . ")");
+		}
 	}
 }

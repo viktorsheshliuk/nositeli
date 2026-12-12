@@ -43,6 +43,7 @@ $_['text_reviews_title']       = 'Отзывы';
 $_['text_also_liked']          = 'Популярные товары с этой категории';
 $_['text_show_more']           = 'Показать еще';
 $_['text_all_products']        = 'Все товары';
+$_['text_series']              = 'Варианты:';
 
 // Entry
 $_['entry_qty']                = 'Кол-во';

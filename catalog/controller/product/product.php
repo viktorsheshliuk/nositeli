@@ -308,6 +308,26 @@ class ControllerProductProduct extends Controller {
 				);
 			}
 
+			$data['text_series'] = $this->language->get('text_series');
+			$data['series'] = array();
+
+			$series_results = $this->model_catalog_product->getProductSeries($product_id);
+
+			if (count($series_results) > 1) {
+				foreach ($series_results as $result) {
+					$data['series'][] = array(
+						'product_id' => (int)$result['product_id'],
+						'name'       => $result['name'],
+						'label'      => $result['label'] ? $result['label'] : '',
+						'thumb'      => $result['image'] ? $this->model_tool_image->resize($result['image'], 80, 80) : '',
+						'preview'    => $result['image'] ? $this->model_tool_image->resize($result['image'], 600, 600) : '',
+						'href'       => $this->url->link('product/product', 'product_id=' . (int)$result['product_id']),
+						'current'    => ((int)$result['product_id'] == $product_id),
+						'in_stock'   => ((int)$result['quantity'] > 0)
+					);
+				}
+			}
+
 			if ($this->customer->isLogged() || !$this->config->get('config_customer_price')) {
 				$data['price'] = $this->currency->format($this->tax->calculate($product_info['price'], $product_info['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency'], '', false);
 			} else {

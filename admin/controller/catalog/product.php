@@ -1549,7 +1549,28 @@ class ControllerCatalogProduct extends Controller {
 				);
 			}
 		}
-		
+
+		$data['current_product_id'] = isset($this->request->get['product_id']) ? (int)$this->request->get['product_id'] : 0;
+
+		if (isset($this->request->post['product_series'])) {
+			$data['product_series'] = $this->request->post['product_series'];
+		} elseif ($data['current_product_id']) {
+			$data['product_series'] = $this->model_catalog_product->getProductSeries($data['current_product_id']);
+		} else {
+			$data['product_series'] = array();
+		}
+
+		if (!$data['product_series']) {
+			$data['product_series'][] = array(
+				'product_id' => $data['current_product_id'],
+				'name'       => $this->language->get('text_series_current'),
+				'sort_order' => 0,
+				'labels'     => array()
+			);
+		}
+
+		$data['series_present'] = isset($this->request->post['series_present']) ? true : false;
+
 		if (isset($this->request->post['product_related_article'])) {
 			$articles = $this->request->post['product_related_article'];
 		} elseif (isset($product_info)) {

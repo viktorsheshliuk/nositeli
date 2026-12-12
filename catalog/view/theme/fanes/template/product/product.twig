@@ -270,6 +270,19 @@
                     </ul>
                   {% endif %}
                 {% endif %}
+                {% if series|length > 1 %}
+                <div class="product-series">
+                  <div class="product-series__title">{{ text_series }}</div>
+                  <div class="product-series__list">
+                    {% for item in series %}
+                    <a class="product-series__item{% if item.current %} is-current{% endif %}{% if not item.in_stock %} is-out{% endif %}" href="{{ item.href }}" title="{{ item.name }}"{% if not item.current and item.preview %} data-preview="{{ item.preview }}" data-name="{{ item.name }}"{% endif %}>
+                      {% if item.thumb %}<img src="{{ item.thumb }}" alt="{{ item.name }}" />{% endif %}
+                      {% if item.label %}<span class="product-series__label">{{ item.label }}</span>{% endif %}
+                    </a>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
                 <div id="product"> {% if options %}
                   <h3 class="heading-title">{{ text_option }}</h3>
                   {% for option in options %}
@@ -1114,4 +1127,5 @@ document.addEventListener('DOMContentLoaded', function () {
     } #}
 
 </script>
+<script src="catalog/view/theme/fanes/javascript/product-series.js?v={{ filemtime('catalog/view/theme/fanes/javascript/product-series.js') }}"></script>
 {{ footer }} 

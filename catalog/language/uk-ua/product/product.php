@@ -39,6 +39,7 @@ $_['text_reviews_title'] = 'Вiдгуки';
 $_['text_also_liked']    = 'Популярні товари з цієї категорії';
 $_['text_show_more']     = 'Показати ще';
 $_['text_all_products']  = 'Всі товари';
+$_['text_series']        = 'Варіанти:';
 
 
 // Entry
