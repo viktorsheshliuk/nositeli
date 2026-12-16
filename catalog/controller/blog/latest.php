@@ -39,24 +39,23 @@ class ControllerBlogLatest extends Controller {
 			$limit = $this->config->get('configblog_article_limit');
 		}
 		
-		$configblog_html_h1 = $this->config->get('configblog_html_h1');
-		
-		if (!empty($configblog_html_h1)) {
-			$data['heading_title'] = $this->config->get('configblog_html_h1');
-		} else {
-			$data['heading_title'] = $this->language->get('heading_title');
+		// configblog_* settings hold one language; a language file may override them
+		$seo = array();
+
+		foreach (array('html_h1', 'meta_title', 'meta_description', 'meta_keyword') as $field) {
+			$text = $this->language->get('seo_' . $field);
+			$seo[$field] = ($text != 'seo_' . $field) ? $text : $this->config->get('configblog_' . $field);
 		}
-		
-		$configblog_meta_title = $this->config->get('configblog_meta_title');
-		
-		if (!empty($configblog_meta_title)) {
-			$this->document->setTitle($this->config->get('configblog_meta_title'));
-		} else {
-			$this->document->setTitle($this->language->get('heading_title'));
+
+		$data['heading_title'] = $seo['html_h1'] ? $seo['html_h1'] : $this->language->get('heading_title');
+
+		$this->document->setTitle($seo['meta_title'] ? $seo['meta_title'] : $this->language->get('heading_title'));
+		$this->document->setDescription($seo['meta_description']);
+		$this->document->setKeywords($seo['meta_keyword']);
+
+		if (!isset($this->request->get['sort']) && !isset($this->request->get['page']) && !isset($this->request->get['limit'])) {
+			$this->document->addLink($this->url->link('blog/latest'), 'canonical');
 		}
-		
-		$this->document->setDescription($this->config->get('configblog_meta_description'));
-		$this->document->setKeywords($this->config->get('configblog_meta_keyword'));
 
 		$data['breadcrumbs'] = array();
 

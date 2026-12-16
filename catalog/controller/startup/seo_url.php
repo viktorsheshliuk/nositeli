@@ -65,6 +65,11 @@ class ControllerStartupSeoUrl extends Controller {
 						$this->request->get['article_id'] = $url[1];
 					}
 
+					// blog category path: blog/category expects ids joined with '-'
+					if ($url[0] == 'blog_category_id') {
+						$this->request->get['blogcategoryid'] = isset($this->request->get['blogcategoryid']) ? $this->request->get['blogcategoryid'] . '-' . $url[1] : $url[1];
+					}
+
 					if ($url[0] == 'information_id') {
 						$this->request->get['information_id'] = $url[1];
 					}
@@ -79,6 +84,15 @@ class ControllerStartupSeoUrl extends Controller {
 
 					break;
 				}
+			}
+
+			// blog: 'article_id=N' / 'blog_category_id=N' from seo_url are not routes
+			if (isset($this->request->get['article_id'])) {
+				$this->request->get['route'] = 'blog/article';
+				unset($this->request->get['blogcategoryid'], $this->request->get['blog_category_id']);
+			} elseif (isset($this->request->get['blogcategoryid'])) {
+				$this->request->get['route'] = 'blog/category';
+				unset($this->request->get['blog_category_id']);
 			}
 
 			if (!isset($this->request->get['route'])) {
@@ -130,7 +144,25 @@ class ControllerStartupSeoUrl extends Controller {
 
 		foreach ($data as $key => $value) {
 			if (isset($data['route'])) {
-				if (($data['route'] == 'product/product' && $key == 'product_id')||($data['route'] == 'blog/article' && $key == 'article_id') || (($data['route'] == 'product/manufacturer/info' || $data['route'] == 'product/product') && $key == 'manufacturer_id') || ($data['route'] == 'information/information' && $key == 'information_id')) {
+				if ($data['route'] == 'blog/category' && $key == 'blogcategoryid') {
+					$keywords = array();
+
+					foreach (explode('-', $value) as $blog_category_id) {
+						$query = $this->db->query("SELECT keyword FROM " . DB_PREFIX . "seo_url WHERE `query` = 'blog_category_id=" . (int)$blog_category_id . "' AND store_id = '" . (int)$this->config->get('config_store_id') . "' AND language_id = '" . (int)$this->config->get('config_language_id') . "'");
+
+						if (!$query->num_rows || !$query->row['keyword']) {
+							$keywords = array();
+							break;
+						}
+
+						$keywords[] = $query->row['keyword'];
+					}
+
+					if ($keywords) {
+						$url .= '/' . implode('/', $keywords);
+						unset($data[$key]);
+					}
+				} elseif (($data['route'] == 'product/product' && $key == 'product_id')||($data['route'] == 'blog/article' && $key == 'article_id') || (($data['route'] == 'product/manufacturer/info' || $data['route'] == 'product/product') && $key == 'manufacturer_id') || ($data['route'] == 'information/information' && $key == 'information_id')) {
 					$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "seo_url WHERE `query` = '" . $this->db->escape($key . '=' . (int)$value) . "' AND store_id = '" . (int)$this->config->get('config_store_id') . "' AND language_id = '" . (int)$this->config->get('config_language_id') . "'");
 
 					if ($query->num_rows && $query->row['keyword']) {

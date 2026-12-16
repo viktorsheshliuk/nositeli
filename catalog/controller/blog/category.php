@@ -219,7 +219,7 @@ class ControllerBlogCategory extends Controller {
 					'date_added'  => date($this->language->get('date_format_short'), strtotime($result['date_added'])),
 					'viewed'      => $result['viewed'],
 					'rating'      => $result['rating'],
-					'href'        => $this->url->link('blog/article', 'blogcategoryid=' . $this->request->get['blogcategoryid'] . '&articleid=' . $result['article_id'] . $url)
+					'href'        => $this->url->link('blog/article', 'article_id=' . $result['article_id'])
 				);
 			}
 

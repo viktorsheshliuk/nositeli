@@ -752,7 +752,7 @@ class ControllerFeedAdvancedSitemap extends Controller {
 
       foreach ($custom_links_exclude as $k => $v) {
 
-        if (!$custom_skip && trim($v) == $custom_url) {
+        if (!$custom_skip && trim($v) !== '' && trim($v) == $custom_url) {
 
           $custom_skip = true;
 
@@ -836,7 +836,7 @@ class ControllerFeedAdvancedSitemap extends Controller {
 
       
 
-      if (!empty($hreflang)) {
+      if (!empty($hreflang) && !$custom_sitemap_type) {
 
         foreach ($languages as $lang) {
 
