@@ -169,7 +169,7 @@
                             <span id="agreement_checkbox">
                                 {% for agreement_id, text_agreement in text_agreements %}
                                     <div class="checkbox">
-                                        <input type="checkbox" id="agreement_{{ agreement_id }}" name="agreements[]" value="{{ agreement_id }}" {{ agreement_id in agreements ? 'checked="checked"' : '' }} />
+                                        <input type="checkbox" id="agreement_{{ agreement_id }}" name="agreements[]" value="{{ agreement_id }}" {{ (agreement_id in agreements or agreement_id == 'all') ? 'checked="checked"' : '' }} />
                                         <label for="agreement_{{ agreement_id }}">{{ text_agreement }}</label>
                                     </div>
                                 {% endfor %}

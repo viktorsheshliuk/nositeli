@@ -27,6 +27,7 @@
                         <img src="{{ product.thumb }}" alt="{{ product.name }} - фото" title="{{ product.name }}">
                         <div class="d-flex flex-column name_price_container">
                             <div class="fn_product_name purchase_name">{{ product.name }}</div>
+                            {% if product.model %}<div class="purchase_model">{{ column_kod }} {{ product.model }}</div>{% endif %}
                             <div class="price_container mobile_hidden">
                                 <div class="price {% if product.old_price%}red-price{% endif %}">
                                     <span class="fn_price">{{ product.price|replace({'грн': ''})|trim }}</span>

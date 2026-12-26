@@ -742,6 +742,12 @@ div#content .simple_heading_title{
     color: var(--color-black);
     text-decoration: none;
 }
+.purchase_model {
+    font-size: 14px;
+    line-height: 20px;
+    color: #8a8a8a;
+    margin-top: 4px;
+}
 .purchase_image .price_container {
     margin-top: 10px;
     align-items: flex-end;
@@ -814,13 +820,13 @@ div#content .simple_heading_title{
     height: 50px;
     background: #f9f9f9;
     border: 1px solid #dcdcdc;
-    color: #969696;
+    color: #222;
     font-size: 16px;
     font-weight: 400;
     line-height: 22px;
     border-radius: 8px;
     padding: 0 15px;
-    width: 100%; 
+    width: 100%;
 }
 .simple-textarea{
     display: block;
@@ -832,7 +838,7 @@ div#content .simple_heading_title{
     font-weight: normal;
     font-size: 16px;
     line-height: 21px;
-    color: #969696;
+    color: #222;
     height: 95px;
 }
 .simple-select{
