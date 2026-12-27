@@ -7,7 +7,7 @@ on:
 
 concurrency:
   group: stage-deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -114,7 +114,11 @@ jobs:
 
             echo "mkdir -p \"$TARGET_DIR/$dirname\"" >> lftp_commands.txt
 
-            echo "put \"$file\" -o \"$TARGET_DIR/$file\"" >> lftp_commands.txt
+            echo "put \"$file\" -o \"$TARGET_DIR/$file.deploytmp\"" >> lftp_commands.txt
+
+            echo "rm -f \"$TARGET_DIR/$file\"" >> lftp_commands.txt
+
+            echo "mv \"$TARGET_DIR/$file.deploytmp\" \"$TARGET_DIR/$file\"" >> lftp_commands.txt
 
           done < deploy_files.txt
 
